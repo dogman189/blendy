@@ -9,7 +9,7 @@ from typing import Optional
 
 import ollama
 
-from . import vse_tools
+import vse_tools
 
 
 class OllamaClient:
