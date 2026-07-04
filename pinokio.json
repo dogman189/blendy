@@ -1,0 +1,8 @@
+{
+  "version": "7.0",
+  "title": "Blendy",
+  "description": "AI-powered Blender VSE editing agent — edit video with natural language, powered by Ollama",
+  "icon": "icon.png",
+  "platform": ["linux", "darwin", "win32"],
+  "menu": []
+}
