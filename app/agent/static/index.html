@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Blendy — AI Video Editor</title>
+    <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+    <div id="app">
+        <aside id="sidebar">
+            <div class="sidebar-header">
+                <h1>🎬 Blendy</h1>
+                <p class="subtitle">AI Video Editor</p>
+            </div>
+            <div class="project-section">
+                <h3>Project</h3>
+                <select id="project-select">
+                    <option value="">Select project...</option>
+                </select>
+                <div class="project-actions">
+                    <input type="text" id="new-project-name" placeholder="New project name">
+                    <button id="create-project-btn">Create</button>
+                </div>
+                <div class="project-info" id="project-info" hidden>
+                    <p><strong>Media:</strong> <span id="media-count">0</span> files</p>
+                    <p><strong>Status:</strong> <span id="project-status">Ready</span></p>
+                </div>
+            </div>
+            <div class="upload-section">
+                <h3>Upload Media</h3>
+                <div id="drop-zone">
+                    <p>Drag & drop files here</p>
+                    <p class="small">or click to browse</p>
+                    <input type="file" id="file-input" multiple hidden>
+                </div>
+                <div id="upload-progress" hidden></div>
+            </div>
+            <div class="status-section">
+                <div class="status-dot" id="status-dot"></div>
+                <span id="status-text">Checking...</span>
+            </div>
+        </aside>
+        <main id="main">
+            <div id="chat-messages">
+                <div class="message system">
+                    <div class="msg-content">
+                        <p>Welcome to Blendy! Create a project and tell me what you want to edit.</p>
+                        <p class="examples">Try: <em>"Add a video clip and fade in the audio"</em></p>
+                    </div>
+                </div>
+            </div>
+            <div id="input-area">
+                <textarea id="chat-input" rows="2" placeholder="Describe your edit..."></textarea>
+                <button id="send-btn">Send</button>
+            </div>
+        </main>
+    </div>
+    <script src="/app.js"></script>
+</body>
+</html>
