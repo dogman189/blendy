@@ -120,9 +120,6 @@ class VSEEngine:
         lines.append("print(json.dumps(results))")
         lines.append('print("BLENDY_RESULT_END")')
 
-        # Generate the execution functions
-        lines.extend(self._generate_function_defs())
-
         return "\n".join(lines)
 
     def _generate_function_defs(self) -> list:
