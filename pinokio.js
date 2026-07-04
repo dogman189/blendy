@@ -5,21 +5,41 @@ module.exports = {
   icon: "icon.png",
   menu: async (kernel, info) => {
     let blenderExists = info.exists("app/blender/blender")
-    let running = {
-      install: info.running("install.js"),
-      start: info.running("start.js"),
-      update: info.running("update.js"),
-      reset: info.running("reset.js")
-    }
-    if (running.install) {
+    let installing = info.running("install.js")
+    let running = info.running("start.js")
+    let updating = info.running("update.js")
+    let resetting = info.running("reset.js")
+    let ollamaInstalled = info.exists("/usr/local/bin/ollama") || info.exists("/usr/bin/ollama")
+
+    if (installing) {
       return [{
         default: true,
         icon: "fa-solid fa-plug",
-        text: "Installing...",
+        text: "Installing",
         href: "install.js"
       }]
     } else if (blenderExists) {
-      if (running.start) {
+      if (!ollamaInstalled) {
+        return [{
+          icon: "fa-solid fa-triangle-exclamation",
+          text: "Ollama not found — install it first",
+          href: "https://ollama.com/download"
+        }, {
+          default: true,
+          icon: "fa-solid fa-power-off",
+          text: "Start",
+          href: "start.js"
+        }, {
+          icon: "fa-solid fa-arrows-rotate",
+          text: "Update",
+          href: "update.js"
+        }, {
+          icon: "fa-regular fa-circle-xmark",
+          text: "Reset",
+          href: "reset.js"
+        }]
+      }
+      if (running) {
         let local = info.local("start.js")
         if (local && local.url) {
           return [{
@@ -40,14 +60,14 @@ module.exports = {
             href: "start.js"
           }]
         }
-      } else if (running.update) {
+      } else if (updating) {
         return [{
           default: true,
           icon: "fa-solid fa-arrows-rotate",
           text: "Updating...",
           href: "update.js"
         }]
-      } else if (running.reset) {
+      } else if (resetting) {
         return [{
           default: true,
           icon: "fa-solid fa-broom",
@@ -65,7 +85,11 @@ module.exports = {
           text: "Update",
           href: "update.js"
         }, {
-          icon: "fa-solid fa-broom",
+          icon: "fa-solid fa-plug",
+          text: "Install",
+          href: "install.js"
+        }, {
+          icon: "fa-regular fa-circle-xmark",
           text: "Reset",
           href: "reset.js"
         }]
