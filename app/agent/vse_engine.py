@@ -31,17 +31,18 @@ class VSEEngine:
         # Generate a single Blender Python script that executes all tool calls
         script = self._generate_script(tool_calls, project_blend)
 
-        # Write script to temp file
-        with tempfile.NamedTemporaryFile(
-            mode="w", suffix=".py", delete=False, prefix="blendy_"
-        ) as f:
-            script_path = f.name
-            f.write(script)
-
+        # Write script to temp file and execute (wrapped in try/finally for cleanup)
+        script_path = None
         try:
+            with tempfile.NamedTemporaryFile(
+                mode="w", suffix=".py", delete=False, prefix="blendy_"
+            ) as f:
+                script_path = f.name
+                f.write(script)
+
             # Build command
             cmd = [self.blender_path, "--background"]
-            if project_blend and os.path.exists(project_blend):
+            if project_blend and Path(project_blend).exists():
                 cmd.append(project_blend)
             cmd.extend(["--python", script_path])
 
@@ -67,7 +68,8 @@ class VSEEngine:
             return results
 
         finally:
-            os.unlink(script_path)
+            if script_path and os.path.exists(script_path):
+                os.unlink(script_path)
 
     def _generate_script(self, tool_calls: list, project_blend: Optional[str] = None) -> str:
         """Generate a Blender Python script that executes the tool calls."""
@@ -78,6 +80,12 @@ class VSEEngine:
             "import os",
             "import sys",
             "",
+        ]
+
+        # Function defs MUST come before execution code (Python executes def at runtime)
+        lines.extend(self._generate_function_defs())
+        lines.extend([
+            "",
             "results = []",
             "",
             "# Initialize sequence editor if needed",
@@ -86,12 +94,12 @@ class VSEEngine:
             "    scene.sequence_editor_create()",
             "sequences = scene.sequence_editor.sequences",
             "",
-        ]
+        ])
 
         for i, tc in enumerate(tool_calls):
             fn_name = tc["function"]["name"]
             args = json.loads(tc["function"]["arguments"])
-            args_repr = json.dumps(args)
+            args_repr = repr(args)
             tool_id = tc.get("id", f"call_{i}")
 
             lines.append(f"# Tool call {i}: {fn_name}")
@@ -191,7 +199,7 @@ class VSEEngine:
     if not strip:
         raise ValueError(f"Strip '{args['strip_name']}' not found")
     scene.frame_current = args["frame"]
-    bpy.ops.sequencer.select_all_toggle()
+    bpy.ops.sequencer.select_all(action='DESELECT')
     strip.select = True
     bpy.ops.sequencer.cut(frame=args["frame"], type=args.get("cut_type", "SOFT"), side="BOTH")
     return {"strip": args["strip_name"], "cut_at_frame": args["frame"]}
@@ -234,7 +242,7 @@ class VSEEngine:
     strip = sequences.get(args["strip_name"])
     if not strip:
         raise ValueError(f"Strip '{args['strip_name']}' not found")
-    bpy.ops.sequencer.select_all_toggle()
+    bpy.ops.sequencer.select_all(action='DESELECT')
     strip.select = True
     bpy.ops.sequencer.effect_strip_add(type='SPEED', channel=strip.channel + 1, frame_start=strip.frame_final_start, frame_end=strip.frame_final_end)
     speed_strip = sequences[-1]
